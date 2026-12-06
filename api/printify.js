@@ -5,7 +5,7 @@
 // Settings (Vercel → Settings → Environment Variables):
 //   ADMIN_KEY       the password you type to unlock your Merch Machine
 //   PRINTIFY_TOKEN  your Printify personal access token
-//   LICENSE_CODE    the license code from your purchase email
+//   LICENSE_CODE    the license code from your welcome page
 //   BRAND_NAME      your brand or store name, used in your listings
 //   BRAND_VIBE      optional: a few words about your style, e.g. "funny dog mom gifts"
 //   BRAND_TAGS      optional: extra search tags for every product, comma separated
@@ -282,7 +282,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); res.status(405).json({ error: 'Use POST.' }); return; }
   if (!adminKey()) { res.status(503).json({ error: 'Set ADMIN_KEY (at least 8 characters) in Vercel → Settings → Environment Variables, then redeploy.' }); return; }
   if (!isAdmin(req)) { res.status(401).json({ error: 'Wrong admin key.' }); return; }
-  if (!licenseOk()) { res.status(402).json({ error: 'This copy isn’t activated. Put the license code from your purchase email in LICENSE_CODE (Vercel → Settings → Environment Variables), then redeploy.', license: false }); return; }
+  if (!licenseOk()) { res.status(402).json({ error: 'This copy isn’t activated. Put the license code from your welcome page (it showed right after you paid) in LICENSE_CODE (Vercel → Settings → Environment Variables), then redeploy.', license: false }); return; }
   let body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const action = String(body.action || '');
