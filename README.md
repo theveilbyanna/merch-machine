@@ -30,6 +30,7 @@ Add these in Vercel → your project → Settings → Environment Variables, the
 
 - `BRAND_VIBE`: a few words about your style, like `funny dog mom gifts`. The AI uses it when it writes your listings.
 - `BRAND_TAGS`: up to 6 search tags added to every product, separated by commas.
+- `AI_MODEL`: the AI Gateway model that writes listings. Default `anthropic/claude-haiku-5.5`.
 - `POPUP_STORE_URL`: your Pop-Up Store link, like `https://yourstore.printify.me`. You can also paste it in the app.
 
 ## What it costs to run
