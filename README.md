@@ -15,12 +15,12 @@ The short version:
 1. Have these ready: a free GitHub account, a free Vercel account, a Printify account with a Pop-Up Store, your Printify token and your license code.
 2. Tap the button below and sign in to Vercel with GitHub.
 
-   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftheveilbyanna%2Fmerch-machine&project-name=merch-machine&repository-name=merch-machine&env=ADMIN_KEY%2CPRINTIFY_TOKEN%2CLICENSE_CODE%2CBRAND_NAME&envDescription=Your%20admin%20key%20%28make%20up%20a%20password%2C%208%2B%20characters%29%2C%20your%20Printify%20token%2C%20the%20license%20code%20from%20your%20purchase%20email%2C%20and%20your%20brand%20name.&envLink=https%3A%2F%2Foutlaw-c.vercel.app%2Fmerch-machine-setup.html&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22public%22%7D%5D)
+   [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftheveilbyanna%2Fmerch-machine&project-name=merch-machine&repository-name=merch-machine&env=ADMIN_KEY%2CPRINTIFY_TOKEN%2CLICENSE_CODE%2CBRAND_NAME&envDescription=Your%20admin%20key%20%28make%20up%20a%20password%2C%208%2B%20characters%29%2C%20your%20Printify%20token%2C%20the%20license%20code%20from%20your%20welcome%20page%2C%20and%20your%20brand%20name.&envLink=https%3A%2F%2Foutlaw-c.vercel.app%2Fmerch-machine-setup.html&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22public%22%7D%5D)
 
 3. Fill in the four boxes:
    - **ADMIN_KEY**: make up a password (8 characters or more). You type it to open your Merch Machine.
    - **PRINTIFY_TOKEN**: your Printify personal access token (Printify → My profile → Connections).
-   - **LICENSE_CODE**: the code from your purchase email, like `MM-XXXX-XXXX-XXXX-XXXX`.
+   - **LICENSE_CODE**: the code on your welcome page (it shows right after you pay), like `MM-XXXX-XXXX-XXXX-XXXX`.
    - **BRAND_NAME**: your brand or shop name. It goes into your product listings.
 4. Tap **Deploy**, wait about a minute, then open your new site and enter your admin key.
 

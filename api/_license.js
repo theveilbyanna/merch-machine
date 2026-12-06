@@ -1,4 +1,4 @@
-// api/_license.js — checks the license code from the buyer's purchase email.
+// api/_license.js — checks the license code shown on the buyer's welcome page after they pay.
 // Only SHA-256 fingerprints of the real codes are stored here, so the codes can't be read from this file.
 import crypto from 'node:crypto';
 
