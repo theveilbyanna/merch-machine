@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merch Machine</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0f13">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0e0f13;--card:#171922;--navy:#14110a;--go:#ffb703;--gl:#ffc93c;--pale:#ffe3a3;--blue:#8ecae6;--tx:#eef0f4;--mut:#a7adbb;--line:rgba(255,183,3,.3);--ok:#5fd89a;--bad:#ff9fb3;--hd:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg) radial-gradient(ellipse at 50% -10%,rgba(255,183,3,.14),transparent 60%) fixed;color:var(--tx);font:16px/1.5 var(--hd);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(14,15,19,.9);position:sticky;top:0;z-index:5}
+.top b{font:800 1.08rem var(--hd);color:var(--pale);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top a{flex:none;white-space:nowrap;color:var(--gl);font:700 .74rem var(--hd);letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 80px}
+.card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(255,183,3,.07),var(--card));padding:14px;margin-top:12px}
+h2{font:800 1.05rem var(--hd);color:var(--pale);margin-bottom:4px}
+.hint{color:var(--mut);font-size:.95rem}
+.hint a{color:var(--blue)}
+input[type=password],input[type=text],input[type=url],select{width:100%;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:16px}
+.btn{cursor:pointer;border:none;border-radius:999px;padding:13px 20px;font:800 .98rem var(--hd);letter-spacing:.02em;background:linear-gradient(135deg,var(--go),var(--pale));color:var(--navy);margin-top:12px;min-height:48px}
+.btn.wide{width:100%;font-size:1.05rem}
+.btn.ghost{background:transparent;border:1px solid var(--go);color:var(--gl)}
+.btn:disabled{opacity:.5;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:rgba(0,0,0,.35);cursor:pointer;min-height:44px}
+.chip input{width:20px;height:20px;accent-color:var(--go)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.tile{position:relative;border:1px solid var(--line);border-radius:12px;background:#111016;overflow:hidden;cursor:pointer}
+.tile img{display:block;width:100%;aspect-ratio:5/6;object-fit:contain;background:#16141c;padding:8px}
+.tile .nm{font-size:.86rem;padding:6px 8px;color:var(--tx);line-height:1.25}
+.tile input[type=checkbox]{position:absolute;top:8px;left:8px;width:22px;height:22px;accent-color:var(--go)}
+.tile input[type=text]{margin:0;border-radius:0;border:0;border-top:1px solid var(--line);font-size:15px;padding:8px}
+.tile .x{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:999px;width:30px;height:30px;cursor:pointer;color:var(--pale)}
+.drop{display:block;border:2px dashed var(--go);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;margin-top:10px;color:var(--gl)}
+.drop input{display:none}
+.log{margin-top:10px;display:grid;gap:8px}
+.it{border:1px solid rgba(255,183,3,.2);border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.35)}
+.it .t{font-weight:800;font-size:.9rem;color:var(--pale)}
+.it ul{list-style:none;margin-top:4px}
+.it li{font-size:.95rem;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap}
+.it li.ok{color:var(--tx)}.it li.ok::before{content:"✓";color:var(--ok)}
+.it li.bad{color:var(--bad)}.it li.bad::before{content:"✕"}
+.it li.run::before{content:"…";color:var(--blue)}
+.it a{color:var(--blue)}
+.warn{color:#ffd27a;font-size:.88rem}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--go),var(--pale));transition:width .3s}
+.note{min-height:1.2em;margin-top:8px;font-size:.95rem;color:var(--pale)}.note.err{color:var(--bad)}
+[hidden]{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pay{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:4px}
+.mini{cursor:pointer;border:1px solid var(--go);border-radius:999px;padding:6px 14px;font:800 .8rem var(--hd);background:linear-gradient(135deg,var(--go),var(--pale));color:var(--navy);min-height:38px}
+.mini:disabled{opacity:.6;cursor:wait}
+.pay input.paylink{margin-top:0;font-size:14px;padding:8px 10px}
+.pay .warn{width:100%}
+.pay a{color:var(--blue);font-size:.9rem}
+.plist{display:grid;gap:8px;margin-top:10px}
+.tile .pp{font-size:.74rem;padding:0 8px 6px;color:var(--mut);line-height:1.3}
+.tile .made{font-size:.74rem;padding:0 8px 8px;color:var(--ok);line-height:1.3}
+.prow{border:1px solid rgba(255,183,3,.2);border-radius:12px;padding:8px;background:rgba(0,0,0,.35)}
+.prow .ph{display:flex;gap:10px;align-items:center}
+.prow img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#16141c;flex:none}
+.prow .pt{flex:1;font-size:.95rem;line-height:1.25}
+.foot{text-align:center;color:var(--mut);font-size:.82rem;margin-top:22px}
+.foot a{color:var(--mut)}
+</style>
+</head>
+<body>
+<header class="top"><b id="brand">✦ Merch Machine</b><a id="storeLink" href="#" target="_blank" rel="noopener" hidden>My store →</a></header>
+<main class="wrap">
+
+  <section class="card" id="login">
+    <h2>Enter your admin key</h2>
+    <p class="hint">The ADMIN_KEY you picked when you set up your copy on Vercel.</p>
+    <input type="password" id="key" autocomplete="current-password" placeholder="Admin key">
+    <button class="btn" id="go">Unlock</button>
+    <p class="note" id="lnote"></p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card" id="connect">
+      <h2>1 · Your store</h2>
+      <p class="hint" id="cstate">Checking Printify…</p>
+      <select id="shop" hidden aria-label="Printify store"></select>
+      <p class="hint" style="margin-top:12px">Your Pop-Up Store link, so the pay links point to the right place. Find it in Printify under Sales channels → Pop-Up Store.</p>
+      <input type="url" id="storeUrl" inputmode="url" autocomplete="off" placeholder="https://yourstore.printify.me" aria-label="Pop-Up Store link">
+      <p class="note" id="snote"></p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Products for your uploads</h2>
+      <p class="hint">Each design you upload is measured, sized and placed on every product you pick, then priced so you make a profit on every size.</p>
+      <div class="chips" id="presets"></div>
+      <label class="chip" style="margin-top:10px;border-style:dashed"><input type="checkbox" id="badge" checked> Put stickers on a dark badge (light designs disappear on white vinyl)</label>
+    </section>
+
+
+    <section class="card">
+      <h2>3 · Your designs</h2>
+      <p class="hint">Upload your designs. PNG with a transparent background works best.</p>
+      <label class="drop">＋ Upload your own designs (PNG with a transparent background works best)<input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple></label>
+      <div class="grid" id="mine"></div>
+    </section>
+
+    <section class="card">
+      <h2>4 · Make my merch</h2>
+      <button class="btn wide" id="run">✦ Make my merch ✦</button>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+      <p class="note" id="note" role="status"></p>
+      <div class="log" id="log"></div>
+    </section>
+
+    <section class="card">
+      <h2>5 · Pay links</h2>
+      <p class="hint">Every product in your store with a one-tap Copy button. That link is where customers buy.</p>
+      <button class="btn ghost wide" id="loadPay" type="button">Show my pay links</button>
+      <p class="note" id="paynote" role="status"></p>
+      <div class="plist" id="plist"></div>
+    </section>
+  </div>
+  <p class="foot">Merch Machine · your licensed copy · <a href="https://help.printify.com/hc/en-us" target="_blank" rel="noopener">Printify help</a></p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let key=ls('mmAdminKey')||'';
+const LABELS={tee:'T-shirt',hoodie:'Hoodie',crewneck:'Crewneck',tote:'Tote',mug:'Black mug',sticker:'Sticker'};
+const DEFAULTS={tee:true,hoodie:true,crewneck:false,mug:true,sticker:true,tote:false};
+let mine=[]; // {file, name, url}
+
+function api(body){
+  return fetch('/api/printify',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},body:JSON.stringify(body)})
+    .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok)throw new Error(j.error||('Error '+r.status));return j}));
+}
+function note(t,bad){const n=$('note');n.className='note'+(bad?' err':'');n.textContent=t}
+
+async function start(){
+  let st;
+  $('lnote').className='note';$('lnote').textContent='Checking…';
+  try{st=await api({action:'status'})}catch(e){$('lnote').className='note err';if(/wrong admin key/i.test(e.message)){ls('mmAdminKey',null);key='';$('lnote').textContent='That key didn’t work. Use the ADMIN_KEY from your Vercel settings.';return}$('lnote').textContent=e.message;return}
+  $('lnote').textContent='';
+  if(st.brand&&st.brand!=='my shop'){$('brand').textContent='✦ '+st.brand;document.title=st.brand+' · Merch Machine'}
+  const su=ls('mmStore')||st.storeUrl||'';$('storeUrl').value=su;showStore(su);
+  $('login').hidden=true;$('app').hidden=false;
+  const saved=JSON.parse(ls('mmPresets')||'null')||DEFAULTS;
+  $('presets').innerHTML='';
+  Object.entries(st.presets).forEach(([k,label])=>{const c=el('label','chip');const i=el('input');i.type='checkbox';i.value=k;i.checked=!!saved[k];i.onchange=savePresets;c.appendChild(i);c.appendChild(document.createTextNode(label));$('presets').appendChild(c)});
+  if(!st.connected){$('cstate').innerHTML='';$('cstate').textContent='Printify isn’t connected yet. Add your Printify token as PRINTIFY_TOKEN in Vercel → Settings → Environment Variables, then redeploy.';$('run').disabled=true;return}
+  try{
+    const {shops}=await api({action:'shops'});
+    const sel=$('shop');sel.innerHTML='';
+    shops.forEach(s=>{const o=el('option',null,s.title+(s.channel?' ('+s.channel+')':''));o.value=s.id;sel.appendChild(o)});
+    const want=ls('mmShop')||(shops[0]||{}).id;if(want)sel.value=want;
+    sel.onchange=()=>ls('mmShop',sel.value);sel.hidden=!shops.length;
+    $('cstate').textContent=shops.length?'Connected. Pick the store your merch goes to:':'Connected, but there’s no store yet. Open your Pop-Up Store in Printify first.';
+    $('run').disabled=!shops.length;
+  }catch(e){$('cstate').textContent=e.message}
+}
+function cleanStore(v){v=String(v||'').trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);if(u.protocol==='https:'&&/(^|\.)printify\.me$/i.test(u.hostname))return u.origin}catch(e){}return ''}
+function showStore(u){const a=$('storeLink');if(u){a.href=u;a.hidden=false}else a.hidden=true}
+function storeUrl(){return cleanStore($('storeUrl').value)}
+$('storeUrl').onchange=()=>{const raw=$('storeUrl').value.trim(),u=cleanStore(raw),n=$('snote');
+  if(!raw){ls('mmStore',null);showStore('');n.className='note';n.textContent='';return}
+  if(!u){n.className='note err';n.textContent='That should look like https://yourstore.printify.me';return}
+  $('storeUrl').value=u;ls('mmStore',u);showStore(u);n.className='note';n.textContent='Saved ✓'};
+function savePresets(){const o={};document.querySelectorAll('#presets input').forEach(i=>o[i.value]=i.checked);ls('mmPresets',JSON.stringify(o))}
+
+
+$('files').onchange=e=>{
+  [...e.target.files].forEach(file=>{
+    const item={file,name:'',id:Math.random().toString(36).slice(2)};mine.push(item);
+    const t=el('div','tile');const img=el('img');img.src=URL.createObjectURL(file);img.alt='';t.appendChild(img);
+    const nm=el('input');nm.type='text';nm.placeholder='Name (optional, AI names it)';nm.oninput=()=>item.name=nm.value.trim();t.appendChild(nm);
+    const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','Remove');x.onclick=()=>{mine=mine.filter(m=>m!==item);t.remove()};t.appendChild(x);
+    $('mine').appendChild(t);
+  });
+  e.target.value='';
+};
+
+/* ── image helpers ── */
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(new Error('Couldn’t read that image'));i.src=src})}
+function canvasBlob(cv,type){return new Promise(ok=>cv.toBlob(ok,type||'image/png'))}
+async function toPng(file){
+  if(file.type==='image/png'||file.type==='image/jpeg')return file;
+  const i=await loadImg(URL.createObjectURL(file));const cv=document.createElement('canvas');cv.width=i.naturalWidth;cv.height=i.naturalHeight;cv.getContext('2d').drawImage(i,0,0);
+  return new File([await canvasBlob(cv)],file.name.replace(/\.\w+$/,'')+'.png',{type:'image/png'});
+}
+async function badge(src){ // dark rounded badge with a light ring, design fitted inside
+  const i=await loadImg(src);const S=2400,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  rr(20,20,S-40,S-40,300);g.fillStyle='#15161c';g.fill();g.lineWidth=36;g.strokeStyle='#f4f4f6';g.stroke();
+  rr(90,90,S-180,S-180,240);g.lineWidth=10;g.stroke();
+  const box=S-420,r=Math.min(box/i.naturalWidth,box/i.naturalHeight),w=i.naturalWidth*r,h=i.naturalHeight*r;g.drawImage(i,(S-w)/2,(S-h)/2,w,h);
+  return new File([await canvasBlob(cv)],'sticker.png',{type:'image/png'});
+}
+function b64(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(file)})}
+let blobLib=null;
+async function sendImage(file,name){ // small files go straight to Printify; big ones go through Blob first
+  if(file.size<=2.8*1024*1024){return (await api({action:'uploadImage',fileName:name,contents:await b64(file)})).image}
+  if(!blobLib)blobLib=await import('/lib/blob-client.mjs');
+  const up=await blobLib.upload('merch/'+name,file,{access:'public',handleUploadUrl:'/api/merch-upload',clientPayload:key});
+  return (await api({action:'uploadImage',fileName:name,url:up.url,deleteAfter:true})).image;
+}
+
+/* ── pay links ── */
+async function copyText(text,inp){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  try{inp.focus();inp.select();inp.setSelectionRange(0,text.length);return document.execCommand('copy')}catch(e){return false}
+}
+function payBox(shopId,id){
+  const box=el('div','pay');const b=el('button','mini','Copy pay link');b.type='button';box.appendChild(b);
+  b.onclick=async()=>{
+    b.disabled=true;b.textContent='Finding the link…';
+    let msg=box.querySelector('.warn');if(!msg){msg=el('div','warn');box.appendChild(msg)}msg.hidden=true;
+    try{
+      const r=await api({action:'payLink',shopId,id,storeUrl:storeUrl()});
+      let inp=box.querySelector('input.paylink');
+      if(!inp){inp=el('input','paylink');inp.type='text';inp.readOnly=true;inp.setAttribute('aria-label','Pay link');inp.onclick=()=>inp.select();box.insertBefore(inp,msg)}
+      inp.value=r.url;
+      let open=box.querySelector('a.open');if(!open){open=el('a','open','Open');open.target='_blank';open.rel='noopener';box.insertBefore(open,inp)}open.href=r.url;
+      const ok=await copyText(r.url,inp);
+      if(r.exact){b.textContent=ok?'Copied ✓':'Copy pay link';if(!ok){msg.hidden=false;msg.textContent='Hold the link to copy it.'}}
+      else if(r.needStore){b.textContent=ok?'Printify link copied':'Copy link';msg.hidden=false;msg.textContent='Add your Pop-Up Store link in step 1 to get the link customers buy from. This one opens the product in Printify.'}
+      else{b.textContent=ok?'Store link copied':'Copy store link';msg.hidden=false;msg.textContent='This product’s own page isn’t live yet (it can take a few minutes), so you got your store link. Tap again in a little while.'}
+      if(!r.visible){msg.hidden=false;msg.textContent='This product is hidden from your store, so customers can’t buy it yet.'}
+      setTimeout(()=>{b.textContent='Copy pay link'},4000);
+    }catch(e){b.textContent='Try again';msg.hidden=false;msg.textContent=e.message}
+    b.disabled=false;
+  };
+  return box;
+}
+$('loadPay').onclick=async()=>{
+  const shopId=$('shop').value;const pn=$('paynote');const list=$('plist');
+  if(!shopId){pn.className='note err';pn.textContent='Pick a store first.';return}
+  const btn=$('loadPay');btn.disabled=true;pn.className='note';pn.textContent='Loading your products…';list.innerHTML='';
+  try{
+    const {products}=await api({action:'listProducts',shopId});
+    const live=products.filter(p=>p.visible!==false);const hidden=products.length-live.length;
+    live.forEach(p=>{
+      const row=el('div','prow');const head=el('div','ph');
+      if(p.image){const im=el('img');im.src=p.image;im.alt='';im.loading='lazy';head.appendChild(im)}
+      head.appendChild(el('div','pt',p.title));row.appendChild(head);row.appendChild(payBox(shopId,p.id));list.appendChild(row);
+    });
+    pn.textContent=live.length?`${live.length} product${live.length===1?'':'s'} in your store${hidden?` (${hidden} hidden one${hidden===1?"":"s"} not shown)`:''}.`:'No products in your store yet.';
+  }catch(e){pn.className='note err';pn.textContent=e.message}
+  btn.disabled=false;btn.textContent='Refresh my pay links';
+};
+
+/* ── the run ── */
+$('run').onclick=async()=>{
+  const shopId=$('shop').value;const chips=[...document.querySelectorAll('#presets input:checked')].map(i=>i.value);
+  const jobs=mine.map(m=>({kind:'mine',file:m.file,name:m.name,presets:chips}));
+  if(!shopId){note('Pick a store first.',true);return}
+  if(!jobs.length){note('Upload at least one design first (step 3).',true);return}
+  if(!chips.length){note('Pick at least one product (step 2).',true);return}
+  const btn=$('run');btn.disabled=true;$('log').innerHTML='';
+  const total=jobs.reduce((n,j)=>n+j.presets.length+1,0);let done=0,made=0,failed=0;
+  const tick=()=>{done++;$('bar').style.width=Math.round(100*done/total)+'%'};
+  for(const job of jobs){
+    const box=el('div','it');const title=el('div','t',job.name||job.file.name);const ul=el('ul');box.appendChild(title);box.appendChild(ul);$('log').prepend(box);
+    const line=(t,cls)=>{const li=el('li',cls||'run');li.textContent=' '+t;ul.appendChild(li);return li};
+    let image,stickerImage,copy,fileName;
+    try{
+      const l1=line('Measuring and uploading the design');
+      {
+        const file=await toPng(job.file);fileName=(job.name||job.file.name.replace(/\.\w+$/,'')).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.png';
+        image=await sendImage(file,fileName);
+        l1.className='ok';l1.textContent=` Design uploaded (${image.width}×${image.height}px)`;
+        if(job.presets.includes('sticker')&&$('badge').checked){stickerImage=await sendImage(await badge(URL.createObjectURL(file)),fileName.replace('.png','-sticker.png'))}
+      }
+      const l2=line('Writing the title, description and tags');
+      copy=(await api({action:'copy',imageUrl:image.preview,hint:job.name||'',fileName})).copy;
+      title.textContent=copy.title;l2.className='ok';l2.textContent=copy.ai?' Listing written by AI':' Listing written';
+    }catch(e){line(e.message,'bad');failed++;done+=job.presets.length+1;$('bar').style.width=Math.round(100*done/total)+'%';continue}
+    tick();
+    for(const p of job.presets){
+      const li=line('Placing it on the '+(LABELS[p]||p).toLowerCase());
+      try{
+        const img=p==='sticker'&&stickerImage?stickerImage:image;
+        const {product}=await api({action:'createProduct',shopId,preset:p,image:img,copy,hint:job.name||'',fileName:String(fileName||'')});
+        li.className='ok';li.textContent=' ';
+        const a=el('a',null,product.label);a.href=product.editUrl;a.target='_blank';a.rel='noopener';li.appendChild(a);
+        if(product.price)li.appendChild(document.createTextNode(` · $${(product.price[0]/100).toFixed(2)}${product.price[1]!==product.price[0]?'–$'+(product.price[1]/100).toFixed(2):''} · ${product.variants} sizes`));
+        if(product.warning){const w=el('div','warn',product.warning);li.appendChild(w)}
+        li.appendChild(payBox(shopId,product.id));
+        made++;
+      }catch(e){li.className='bad';li.textContent=' '+p+': '+e.message;failed++}
+      tick();
+    }
+  }
+  btn.disabled=false;$('bar').style.width='100%';
+  note(`✦ Done: ${made} product${made===1?'':'s'} made${failed?`, ${failed} problem${failed===1?'':'s'} (see above)`:''}. Find them in your store and on printify.com.`,!made);
+};
+
+$('go').onclick=()=>{key=$('key').value.trim();if(!key)return;ls('mmAdminKey',key);start()};
+$('key').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+if(key)start();
+}
+</script>
+</body>
+</html>
