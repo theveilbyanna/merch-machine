@@ -9,6 +9,7 @@
 //   BRAND_NAME      your brand or store name, used in your listings
 //   BRAND_VIBE      optional: a few words about your style, e.g. "funny dog mom gifts"
 //   BRAND_TAGS      optional: extra search tags for every product, comma separated
+//   AI_MODEL        optional: the AI Gateway model that writes listings (default anthropic/claude-haiku-5.5)
 // AI listing copy uses Vercel AI Gateway on your own Vercel account.
 import crypto from 'node:crypto';
 import { del } from '@vercel/blob';
@@ -204,7 +205,7 @@ Return ONLY JSON: {"title": "...", "description": "...", "tags": ["..."]}
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', 'x-title': 'Merch Machine' },
       body: JSON.stringify({
-        model: 'anthropic/claude-haiku-4.5',
+        model: String(process.env.AI_MODEL || 'anthropic/claude-haiku-5.5'),
         max_tokens: 700,
         messages: [{ role: 'user', content: [{ type: 'image_url', image_url: { url: imageUrl } }, { type: 'text', text: prompt }] }],
       }),
