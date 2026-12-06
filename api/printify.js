@@ -371,8 +371,13 @@ export default async function handler(req, res) {
       const contents = typeof body.contents === 'string' ? body.contents.replace(/^data:[^,]+,/, '') : '';
       if (!contents && !/^https:\/\//.test(url)) { res.status(400).json({ error: 'Need the image or an https link to it.' }); return; }
       const file_name = String(body.fileName || 'design.png').replace(/[^\w.\- ]+/g, '').slice(0, 120) || 'design.png';
-      const img = await pf('/uploads/images.json', { method: 'POST', body: contents ? { file_name, contents } : { file_name, url } });
-      if (body.deleteAfter && /\.blob\.vercel-storage\.com\//.test(url)) { try { await del(url); } catch (e) { /* tidy-up only */ } }
+      let img;
+      try {
+        img = await pf('/uploads/images.json', { method: 'POST', body: contents ? { file_name, contents } : { file_name, url } });
+      } finally {
+        // the big-file copy only waits there for Printify to grab it, so it goes either way
+        if (body.deleteAfter && /\.blob\.vercel-storage\.com\//.test(url)) { try { await del(url); } catch (e) { /* tidy-up only */ } }
+      }
       res.status(200).json({ image: { id: img.id, width: img.width, height: img.height, preview: img.preview_url } });
       return;
     }
