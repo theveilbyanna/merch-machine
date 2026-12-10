@@ -65,6 +65,14 @@ input[type=password],input[type=text],input[type=url],select{width:100%;backgrou
 .prow .ph{display:flex;gap:10px;align-items:center}
 .prow img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#16141c;flex:none}
 .prow .pt{flex:1;font-size:.95rem;line-height:1.25}
+.q{font-size:.78rem;padding:0 8px 8px;line-height:1.3}
+.q.good{color:var(--ok)}.q.mid{color:#ffd27a}.q.low{color:var(--bad)}
+.profits{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.profits label{display:flex;flex-direction:column;gap:2px;font-size:.88rem;color:var(--mut);border:1px solid rgba(255,183,3,.2);border-radius:12px;padding:8px 10px;background:rgba(0,0,0,.3)}
+.profits span.in{display:flex;align-items:center;gap:4px;color:var(--pale);font-weight:800}
+.profits input{width:100%;margin:0;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px;color:var(--tx)}
+details.more summary{cursor:pointer;color:var(--gl);font-weight:800;margin-top:12px;min-height:40px;display:flex;align-items:center}
+.cap{width:100%;min-height:120px;margin-top:8px;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px/1.45 var(--hd);color:var(--tx)}
 .foot{text-align:center;color:var(--mut);font-size:.82rem;margin-top:22px}
 .foot a{color:var(--mut)}
 </style>
@@ -96,12 +104,17 @@ input[type=password],input[type=text],input[type=url],select{width:100%;backgrou
       <p class="hint">Each design you upload is measured, sized and placed on every product you pick, then priced so you make a profit on every size.</p>
       <div class="chips" id="presets"></div>
       <label class="chip" style="margin-top:10px;border-style:dashed"><input type="checkbox" id="badge" checked> Put stickers on a dark badge (light designs disappear on white vinyl)</label>
+      <details class="more"><summary>💰 Your profit per sale (tap to change)</summary>
+        <p class="hint">What you keep on every sale, on top of Printify's cost for each size. Prices round up to .99. Saved on this phone.</p>
+        <div class="profits" id="profits"></div>
+        <button class="btn ghost" type="button" id="profitReset">Back to the suggested profits</button>
+      </details>
     </section>
 
 
     <section class="card">
       <h2>3 · Your designs</h2>
-      <p class="hint">Upload your designs. PNG with a transparent background works best.</p>
+      <p class="hint">Upload one design or a whole batch. Each one gets a print-quality check before anything is made: <span style="color:var(--ok)">sharp</span>, <span style="color:#ffd27a">small for shirts</span> or <span style="color:var(--bad)">too small</span>.</p>
       <label class="drop">＋ Upload your own designs (PNG with a transparent background works best)<input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple></label>
       <div class="grid" id="mine"></div>
     </section>
@@ -133,6 +146,7 @@ let key=ls('mmAdminKey')||'';
 const LABELS={tee:'T-shirt',hoodie:'Hoodie',crewneck:'Crewneck',tote:'Tote',mug:'Black mug',sticker:'Sticker'};
 const DEFAULTS={tee:true,hoodie:true,crewneck:false,mug:true,sticker:true,tote:false};
 let mine=[]; // {file, name, url}
+let PROFITS={}; // suggested profit per product, cents
 
 function api(body){
   return fetch('/api/printify',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':key},body:JSON.stringify(body)})
@@ -151,6 +165,7 @@ async function start(){
   const saved=JSON.parse(ls('mmPresets')||'null')||DEFAULTS;
   $('presets').innerHTML='';
   Object.entries(st.presets).forEach(([k,label])=>{const c=el('label','chip');const i=el('input');i.type='checkbox';i.value=k;i.checked=!!saved[k];i.onchange=savePresets;c.appendChild(i);c.appendChild(document.createTextNode(label));$('presets').appendChild(c)});
+  PROFITS=st.profits||{};buildProfits(st.presets);
   if(!st.connected){$('cstate').innerHTML='';$('cstate').textContent='Printify isn’t connected yet. Add your Printify token as PRINTIFY_TOKEN in Vercel → Settings → Environment Variables, then redeploy.';$('run').disabled=true;return}
   try{
     const {shops}=await api({action:'shops'});
@@ -169,13 +184,43 @@ $('storeUrl').onchange=()=>{const raw=$('storeUrl').value.trim(),u=cleanStore(ra
   if(!raw){ls('mmStore',null);showStore('');n.className='note';n.textContent='';return}
   if(!u){n.className='note err';n.textContent='That should look like https://yourstore.printify.me';return}
   $('storeUrl').value=u;ls('mmStore',u);showStore(u);n.className='note';n.textContent='Saved ✓'};
+function myProfits(){try{return JSON.parse(ls('mmProfit')||'{}')||{}}catch(e){return {}}}
+function buildProfits(presets){
+  const box=$('profits');box.innerHTML='';const mine=myProfits();
+  Object.entries(presets).forEach(([k,label])=>{
+    if(PROFITS[k]==null)return;
+    const l=el('label');l.appendChild(el('span',null,label));
+    const row=el('span','in','$');const i=el('input');i.type='number';i.inputMode='decimal';i.min='0';i.max='100';i.step='0.5';
+    i.value=((mine[k]!=null?mine[k]:PROFITS[k])/100).toString();i.setAttribute('aria-label',label+' profit in dollars');
+    i.onchange=()=>{const v=Math.round(Math.max(0,Math.min(100,parseFloat(i.value)||0))*100);const m=myProfits();m[k]=v;ls('mmProfit',JSON.stringify(m));i.value=(v/100).toString()};
+    row.appendChild(i);l.appendChild(row);box.appendChild(l);
+  });
+}
+function profitCents(k){const m=myProfits();return m[k]!=null?m[k]:PROFITS[k]}
 function savePresets(){const o={};document.querySelectorAll('#presets input').forEach(i=>o[i.value]=i.checked);ls('mmPresets',JSON.stringify(o))}
 
 
+$('profitReset').onclick=()=>{ls('mmProfit',null);const labels={};document.querySelectorAll('#presets label').forEach(l=>{const i=l.querySelector('input');labels[i.value]=l.textContent.trim()});buildProfits(labels)};
+
+/* ── print-quality check: shirts need about 1600px across to print sharp ── */
+async function quality(file){
+  const i=await loadImg(URL.createObjectURL(file));const w=i.naturalWidth,h=i.naturalHeight;
+  let clear=file.type!=='image/jpeg';
+  if(clear){try{const cv=document.createElement('canvas');cv.width=Math.min(w,400);cv.height=Math.round(cv.width*h/w)||1;const g=cv.getContext('2d');g.drawImage(i,0,0,cv.width,cv.height);
+    const d=g.getImageData(0,0,cv.width,cv.height).data;clear=false;for(let p=3;p<d.length;p+=4*7){if(d[p]<250){clear=true;break}}}catch(e){}}
+  const longSide=Math.max(w,h);
+  let cls='good',t=`Sharp on every product (${w}×${h}px)`;
+  if(longSide<1000){cls='low';t=`Too small (${w}×${h}px). It will print blurry. Aim for 3000px or more.`}
+  else if(w<1600&&h<1600){cls='mid';t=`OK for mugs and stickers, soft on shirts and hoodies (${w}×${h}px)`}
+  if(!clear)t=t.replace(/\.$/,'')+'. No transparent background, so it prints as a rectangle.';
+  if(!clear&&cls==='good')cls='mid';
+  return {cls,t};
+}
 $('files').onchange=e=>{
   [...e.target.files].forEach(file=>{
     const item={file,name:'',id:Math.random().toString(36).slice(2)};mine.push(item);
     const t=el('div','tile');const img=el('img');img.src=URL.createObjectURL(file);img.alt='';t.appendChild(img);
+    const q=el('div','q','Checking print quality…');t.appendChild(q);quality(file).then(r=>{q.className='q '+r.cls;q.textContent=r.t;item.q=r.cls}).catch(()=>{q.textContent=''});
     const nm=el('input');nm.type='text';nm.placeholder='Name (optional, AI names it)';nm.oninput=()=>item.name=nm.value.trim();t.appendChild(nm);
     const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','Remove');x.onclick=()=>{mine=mine.filter(m=>m!==item);t.remove()};t.appendChild(x);
     $('mine').appendChild(t);
@@ -252,6 +297,32 @@ $('loadPay').onclick=async()=>{
   btn.disabled=false;btn.textContent='Refresh my pay links';
 };
 
+/* ── ready-to-post caption for each design: title, what it's on, the buy link and hashtags ── */
+function hashtags(copy){
+  const raw=[...(copy.tags||[])].map(t=>'#'+String(t).toLowerCase().replace(/[^a-z0-9]+/g,'')).filter(t=>t.length>2);
+  const extra=['#printondemand','#smallbusiness','#shopsmall','#giftideas'];
+  return [...new Set([...raw,...extra])].slice(0,14).join(' ');
+}
+function captionText(copy,products,url){
+  const kinds=[...new Set(products.map(p=>p.label.toLowerCase()))];
+  const list=kinds.length>1?kinds.slice(0,-1).join(', ')+' and '+kinds[kinds.length-1]:kinds[0];
+  const firstLine=(String(copy.description||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().match(/^[^.!?]+[.!?]/)||[''])[0];
+  return `✦ ${copy.title} ✦\n${firstLine?firstLine+'\n':''}\nNow on a ${list}. Made to order, shipped to your door.\n\n🛒 Get yours: ${url}\n\n${hashtags(copy)}`;
+}
+function captionBox(shopId,copy,products){
+  const wrap=el('div');const b=el('button','mini','✍ Make my post caption');b.type='button';wrap.appendChild(b);
+  b.onclick=async()=>{
+    b.disabled=true;b.textContent='Writing it…';
+    let url=storeUrl()||'';
+    try{const r=await api({action:'payLink',shopId,id:products[0].id,storeUrl:storeUrl()});if(r&&r.url)url=r.url}catch(e){}
+    let ta=wrap.querySelector('textarea');if(!ta){ta=el('textarea','cap');ta.setAttribute('aria-label','Post caption');wrap.appendChild(ta)}
+    ta.value=captionText(copy,products,url||'(add your store link in step 1)');
+    const ok=await copyText(ta.value,ta);b.textContent=ok?'Caption copied ✓':'Hold the text to copy it';b.disabled=false;
+    setTimeout(()=>{b.textContent='✍ Copy my post caption'},4000);
+  };
+  return wrap;
+}
+
 /* ── the run ── */
 $('run').onclick=async()=>{
   const shopId=$('shop').value;const chips=[...document.querySelectorAll('#presets input:checked')].map(i=>i.value);
@@ -259,13 +330,15 @@ $('run').onclick=async()=>{
   if(!shopId){note('Pick a store first.',true);return}
   if(!jobs.length){note('Upload at least one design first (step 3).',true);return}
   if(!chips.length){note('Pick at least one product (step 2).',true);return}
+  const blurry=mine.filter(m=>m.q==='low').length;
+  if(blurry&&!confirm(`${blurry} design${blurry===1?' is':'s are'} too small and will print blurry. Make ${blurry===1?'it':'them'} anyway?`))return;
   const btn=$('run');btn.disabled=true;$('log').innerHTML='';
   const total=jobs.reduce((n,j)=>n+j.presets.length+1,0);let done=0,made=0,failed=0;
   const tick=()=>{done++;$('bar').style.width=Math.round(100*done/total)+'%'};
   for(const job of jobs){
     const box=el('div','it');const title=el('div','t',job.name||job.file.name);const ul=el('ul');box.appendChild(title);box.appendChild(ul);$('log').prepend(box);
     const line=(t,cls)=>{const li=el('li',cls||'run');li.textContent=' '+t;ul.appendChild(li);return li};
-    let image,stickerImage,copy,fileName;
+    let image,stickerImage,copy,fileName;const madeHere=[];
     try{
       const l1=line('Measuring and uploading the design');
       {
@@ -283,16 +356,18 @@ $('run').onclick=async()=>{
       const li=line('Placing it on the '+(LABELS[p]||p).toLowerCase());
       try{
         const img=p==='sticker'&&stickerImage?stickerImage:image;
-        const {product}=await api({action:'createProduct',shopId,preset:p,image:img,copy,hint:job.name||'',fileName:String(fileName||'')});
+        const {product}=await api({action:'createProduct',shopId,preset:p,image:img,copy,hint:job.name||'',fileName:String(fileName||''),profit:profitCents(p)});
+        madeHere.push(product);
         li.className='ok';li.textContent=' ';
         const a=el('a',null,product.label);a.href=product.editUrl;a.target='_blank';a.rel='noopener';li.appendChild(a);
-        if(product.price)li.appendChild(document.createTextNode(` · $${(product.price[0]/100).toFixed(2)}${product.price[1]!==product.price[0]?'–$'+(product.price[1]/100).toFixed(2):''} · ${product.variants} sizes`));
+        if(product.price)li.appendChild(document.createTextNode(` · $${(product.price[0]/100).toFixed(2)}${product.price[1]!==product.price[0]?'–$'+(product.price[1]/100).toFixed(2):''} · ${product.variants} sizes${product.profit!=null?' · you keep about $'+(product.profit/100).toFixed(2)+' a sale':''}`));
         if(product.warning){const w=el('div','warn',product.warning);li.appendChild(w)}
         li.appendChild(payBox(shopId,product.id));
         made++;
       }catch(e){li.className='bad';li.textContent=' '+p+': '+e.message;failed++}
       tick();
     }
+    if(madeHere.length)box.appendChild(captionBox(shopId,copy,madeHere));
   }
   btn.disabled=false;$('bar').style.width='100%';
   note(`✦ Done: ${made} product${made===1?'':'s'} made${failed?`, ${failed} problem${failed===1?'':'s'} (see above)`:''}. Find them in your store and on printify.com.`,!made);

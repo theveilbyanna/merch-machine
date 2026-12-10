@@ -228,11 +228,17 @@ Return ONLY JSON: {"title": "...", "description": "...", "tags": ["..."]}
   }
 }
 
-async function createOne(shopId, key, img, copy) {
+// Your profit per sale for this product, in cents. The app sends what you chose; otherwise the preset default.
+function profitFor(preset, wanted) {
+  const n = Math.round(Number(wanted));
+  return Number.isFinite(n) && n >= 0 && n <= 10000 ? n : preset.profit;
+}
+async function createOne(shopId, key, img, copy, wantedProfit) {
   const preset = PRESETS[key];
   if (!preset) throw Object.assign(new Error('Unknown product.'), { status: 400 });
   if (!(shopId > 0)) throw Object.assign(new Error('Pick a store first.'), { status: 400 });
   if (!img.id || !(img.width > 0) || !(img.height > 0)) throw Object.assign(new Error('Upload the design first.'), { status: 400 });
+  const profit = profitFor(preset, wantedProfit);
   const r = await resolvePreset(key);
   const variantIds = r.variants.map((v) => v.id);
   const ph = ((r.variants[0].placeholders || []).find((p) => p.position === 'front') || (r.variants[0].placeholders || [])[0]);
@@ -256,7 +262,7 @@ async function createOne(shopId, key, img, copy) {
   const enabled = new Set(variantIds);
   const vs = (product.variants || []).map((v) => {
     if (!enabled.has(v.id)) return { id: v.id, price: v.price, is_enabled: false };
-    const price = typeof v.cost === 'number' ? priceFor(v.cost, preset.profit) : v.price;
+    const price = typeof v.cost === 'number' ? priceFor(v.cost, profit) : v.price;
     low = Math.min(low, price); high = Math.max(high, price);
     return { id: v.id, price, is_enabled: true };
   });
@@ -271,7 +277,7 @@ async function createOne(shopId, key, img, copy) {
     blueprint: r.blueprint.title, provider: r.provider.title, variants: variantIds.length,
     price: low === Infinity ? null : [low, high],
     editUrl: `https://printify.com/app/product-details/${product.id}`,
-    published, publishNote,
+    published, publishNote, profit,
     warning: resolutionNote(preset.label, ph, img, place),
   };
 }
@@ -289,7 +295,7 @@ export default async function handler(req, res) {
 
   try {
     if (action === 'status') {
-      res.status(200).json({ connected: !!process.env.PRINTIFY_TOKEN, brand: BRAND, storeUrl: STORE_URL, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])) });
+      res.status(200).json({ connected: !!process.env.PRINTIFY_TOKEN, brand: BRAND, storeUrl: STORE_URL, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])), profits: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.profit])) });
       return;
     }
     if (action === 'shops') {
@@ -389,7 +395,7 @@ export default async function handler(req, res) {
       return;
     }
     if (action === 'createProduct') {
-      const out = await createOne(Number(body.shopId), String(body.preset || ''), body.image || {}, body.copy || fallbackCopy(body.hint, body.fileName));
+      const out = await createOne(Number(body.shopId), String(body.preset || ''), body.image || {}, body.copy || fallbackCopy(body.hint, body.fileName), body.profit);
       res.status(200).json({ product: out });
       return;
     }

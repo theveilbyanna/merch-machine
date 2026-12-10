@@ -2,6 +2,13 @@
 
 Upload a design and Merch Machine puts it on T-shirts, hoodies, sweatshirts, mugs, stickers and tote bags in your Printify store. It sizes the design for each product, writes the title, description and tags, sets prices that make a profit on every size, publishes the products and hands you a pay link for each one.
 
+What it does for you:
+
+- **Batch upload**: drop in one design or a whole folder's worth and it makes every product for each one.
+- **Print-quality check** before anything is made: each design is marked sharp, small for shirts, or too small, and it warns you when there's no transparent background.
+- **Your profit, your way**: set what you keep per sale for each product. Every size is priced to cover Printify's cost plus your profit.
+- **Ready-to-post captions**: one tap writes a social caption with the design's name, the buy link and hashtags, and copies it.
+
 It runs on your own free accounts. Nobody else sees your store, your designs or your sales.
 
 **You need a license code to use it.** You get one when you buy Merch Machine. Without a code the app stays locked.
