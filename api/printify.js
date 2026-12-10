@@ -33,9 +33,9 @@ const PROVIDER_PRIORITY = ['monster digital', 'swiftpod', 'printify choice', 'pr
 const BRAND_TAGS = String(process.env.BRAND_TAGS || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 6);
 
 /* ───────── helpers ───────── */
-function adminKey() { const k = String(process.env.ADMIN_KEY || ''); return k.length >= 8 ? k : ''; }
+function adminKey() { const k = String(process.env.ADMIN_KEY || '').trim(); return k.length >= 8 ? k : ''; }
 function isAdmin(req) {
-  const key = adminKey(); const got = String(req.headers['x-admin-key'] || '');
+  const key = adminKey(); const got = String(req.headers['x-admin-key'] || '').trim();
   if (!key || got.length !== key.length) return false;
   try { return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(key)); } catch (e) { return false; }
 }
@@ -43,7 +43,7 @@ let fetchImpl = (...a) => fetch(...a);
 export function __setFetch(f) { fetchImpl = f; catalog = null; cache.clear(); storeCache = { at: 0, url: '', html: '' }; }
 
 async function pf(path, opts = {}) {
-  const token = process.env.PRINTIFY_TOKEN;
+  const token = String(process.env.PRINTIFY_TOKEN || '').trim();
   if (!token) { const e = new Error('Printify isn’t connected yet. Add your Printify token first.'); e.status = 400; throw e; }
   const r = await fetchImpl(API + path, {
     method: opts.method || 'GET',
@@ -289,7 +289,7 @@ export default async function handler(req, res) {
 
   try {
     if (action === 'status') {
-      res.status(200).json({ connected: !!process.env.PRINTIFY_TOKEN, brand: BRAND, storeUrl: STORE_URL, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])) });
+      res.status(200).json({ connected: !!String(process.env.PRINTIFY_TOKEN || '').trim(), brand: BRAND, storeUrl: STORE_URL, presets: Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])) });
       return;
     }
     if (action === 'shops') {

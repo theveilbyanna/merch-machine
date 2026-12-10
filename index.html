@@ -75,10 +75,15 @@ input[type=password],input[type=text],input[type=url],select{width:100%;backgrou
 
   <section class="card" id="login">
     <h2>Enter your admin key</h2>
-    <p class="hint">The ADMIN_KEY you picked when you set up your copy on Vercel.</p>
+    <p class="hint">The password you made up for ADMIN_KEY when you set up your copy on Vercel. It's not your MM- license code.</p>
     <input type="password" id="key" autocomplete="current-password" placeholder="Admin key">
     <button class="btn" id="go">Unlock</button>
     <p class="note" id="lnote"></p>
+    <div class="it" id="setup" hidden>
+      <p class="t">Finish setting up your copy</p>
+      <ul id="setupList"></ul>
+      <p class="hint" style="margin-top:8px">Fix it in Vercel → your merch-machine project → Settings → Environment Variables. Then go to Deployments, tap ⋯ on the top one and tap Redeploy. Come back here when it says Ready. <a href="https://outlaw-c.vercel.app/merch-machine-setup.html" target="_blank" rel="noopener">Setup guide</a></p>
+    </div>
   </section>
 
   <div id="app" hidden>
@@ -298,9 +303,34 @@ $('run').onclick=async()=>{
   note(`✦ Done: ${made} product${made===1?'':'s'} made${failed?`, ${failed} problem${failed===1?'':'s'} (see above)`:''}. Find them in your store and on printify.com.`,!made);
 };
 
-$('go').onclick=()=>{key=$('key').value.trim();if(!key)return;ls('mmAdminKey',key);start()};
+// Checks the copy's settings before asking for the key, so a missing setting never looks like a wrong password.
+const FIX={
+  admin:{missing:'ADMIN_KEY is not set. Add it: make up a password, 8 characters or more.',short:'ADMIN_KEY is too short. Make it 8 characters or more.'},
+  license:{missing:'LICENSE_CODE is not set. Add the MM- code from your welcome page.',wrong:'LICENSE_CODE doesn’t match a Merch Machine code. Copy it again from your welcome page, like MM-XXXX-XXXX-XXXX.'},
+  printify:'PRINTIFY_TOKEN is not set. Add your token from Printify → My Profile → Connections.',
+  blob:'Blob storage isn’t connected. In Vercel open Storage, create a Blob store and connect it to this project.'
+};
+let setupOk=true;
+async function checkSetup(){
+  let s;try{const r=await fetch('/api/setup',{cache:'no-store'});s=await r.json()}catch(e){return true}
+  const bad=[];
+  if(s.admin!=='ok')bad.push(FIX.admin[s.admin]);
+  if(s.license!=='ok')bad.push(FIX.license[s.license]);
+  if(!s.printify)bad.push(FIX.printify);
+  if(!s.blob)bad.push(FIX.blob);
+  const ul=$('setupList');ul.innerHTML='';
+  bad.forEach(t=>{const li=el('li','bad');li.appendChild(el('span',null,t));ul.appendChild(li)});
+  $('setup').hidden=!bad.length;
+  setupOk=s.admin==='ok'&&s.license==='ok';
+  return setupOk;
+}
+$('go').onclick=async()=>{
+  const v=$('key').value.trim();if(!v)return;
+  if(/^MM-[A-Z0-9]{4}-/i.test(v)){$('lnote').className='note err';$('lnote').textContent='That’s your license code. It goes in Vercel as LICENSE_CODE. Here, type the admin key you made up.';return}
+  if(!(await checkSetup())){$('lnote').className='note err';$('lnote').textContent='Your copy needs one more setting first. See below.';return}
+  key=v;ls('mmAdminKey',key);start()};
 $('key').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
-if(key)start();
+checkSetup().then(ok=>{if(key&&ok)start()});
 }
 </script>
 </body>

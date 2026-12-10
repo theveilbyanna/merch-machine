@@ -6,9 +6,9 @@ import { handleUpload } from '@vercel/blob/client';
 import { licenseOk } from './_license.js';
 
 function okKey(given) {
-  const key = String(process.env.ADMIN_KEY || '');
+  const key = String(process.env.ADMIN_KEY || '').trim();
   if (key.length < 8 || !licenseOk()) return false;
-  const got = String(given || '');
+  const got = String(given || '').trim();
   if (!key || got.length !== key.length) return false;
   try { return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(key)); } catch (e) { return false; }
 }

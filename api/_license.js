@@ -105,8 +105,19 @@ const VALID = new Set([
   '70a81d9454e51104e77dfe4c7cf34d30a882ce1bf99e66d45cd767f050739ba1'
 ]);
 
+// Pasted codes often pick up spaces, quote marks or a lowercase letter on phones, so those are ignored.
+function cleanCode() {
+  return String(process.env.LICENSE_CODE || '').replace(/[\s"'`\u2018\u2019\u201c\u201d]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').toUpperCase();
+}
+
 export function licenseOk() {
-  const code = String(process.env.LICENSE_CODE || '').trim().toUpperCase();
+  const code = cleanCode();
   if (!code) return false;
   return VALID.has(crypto.createHash('sha256').update(code).digest('hex'));
+}
+
+// 'ok', 'missing' (LICENSE_CODE not set) or 'wrong' (set, but not a Merch Machine code)
+export function licenseState() {
+  if (!cleanCode()) return 'missing';
+  return licenseOk() ? 'ok' : 'wrong';
 }
